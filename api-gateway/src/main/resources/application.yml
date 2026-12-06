@@ -1,0 +1,34 @@
+server:
+  port: 8090
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          routes:
+            # /api/usuarios/** -> usuarios-service (/usuarios/**)
+            - id: usuarios-service
+              uri: ${USUARIOS_URL:http://localhost:8081}
+              predicates:
+                - Path=/api/usuarios/**
+              filters:
+                - StripPrefix=1
+
+            # /api/canchas/** -> canchas-service (/canchas/**)
+            - id: canchas-service
+              uri: ${CANCHAS_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/canchas/**
+              filters:
+                - StripPrefix=1
+
+            # /api/reservas/** y /api/pagos/** -> reservas-service
+            - id: reservas-service
+              uri: ${RESERVAS_URL:http://localhost:8083}
+              predicates:
+                - Path=/api/reservas/**,/api/pagos/**
+              filters:
+                - StripPrefix=1
