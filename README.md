@@ -2,8 +2,8 @@
 
 Aplicación web basada en microservicios para gestionar la reserva de canchas de un complejo deportivo de Tuluá.
 
-**Proyecto Final — Desarrollo de Software III**
-Universidad del Valle, Sede Tuluá · Tecnología en Sistemas
+**Proyecto Final — Desarrollo de Software III**<br>
+Universidad del Valle, Sede Tuluá · Tecnología en Sistemas<br>
 Docente: Mg(c). Juan Pablo Pinillos Reina
 
 ## Integrantes
