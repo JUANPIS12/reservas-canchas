@@ -92,8 +92,10 @@ public class ReservaController {
             Map<String, Object> datos = datos(form);
             if (form.getId() == null) {
                 Reserva r = api.crearReserva(datos);
-                Vistas.exito(ra, "Reserva creada: " + r.getCanchaNombre() + " el " + r.getFecha()
-                        + " de " + r.getHoraInicio() + " a " + r.getHoraFin() + ". Valor: $" + r.getValorTotal());
+                Vistas.exito(ra, "Reserva creada: " + r.getCanchaNombre() + " el "
+                        + r.getFecha().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+                        + " de " + Vistas.hora(r.getHoraInicio()) + " a " + Vistas.hora(r.getHoraFin())
+                        + ". Valor: " + Vistas.pesos(r.getValorTotal()));
             } else {
                 api.actualizarReserva(form.getId(), datos);
                 Vistas.exito(ra, "Reserva actualizada correctamente");

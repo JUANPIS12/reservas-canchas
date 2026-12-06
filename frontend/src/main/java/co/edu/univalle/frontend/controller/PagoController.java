@@ -75,7 +75,7 @@ public class PagoController {
         model.addAttribute("form", form);
         List<OpcionReserva> opciones = opciones(session, model);
         opciones.stream().filter(o -> o.getId().equals(reservaId)).findFirst()
-                .ifPresent(o -> form.setValor(o.getSaldo()));
+                .ifPresent(o -> form.setValor(o.getSaldo().setScale(0, java.math.RoundingMode.HALF_UP)));
         return "pagos/form";
     }
 
@@ -97,7 +97,7 @@ public class PagoController {
             datos.put("valor", form.getValor());
             datos.put("metodo", form.getMetodo());
             api.crearPago(datos);
-            Vistas.exito(ra, "Pago registrado por $" + form.getValor());
+            Vistas.exito(ra, "Pago registrado por " + Vistas.pesos(form.getValor()));
             return "redirect:/pagos";
         } catch (ApiException e) {
             Vistas.error(model, e);
@@ -128,10 +128,11 @@ public class PagoController {
                     .filter(r -> "PENDIENTE".equals(r.getEstado()))
                     .map(r -> {
                         BigDecimal saldo = r.getValorTotal().subtract(pagado.getOrDefault(r.getId(), BigDecimal.ZERO));
-                        String etiqueta = "#" + r.getId() + " · " + r.getCanchaNombre() + " · " + r.getFecha()
-                                + " " + r.getHoraInicio() + "-" + r.getHoraFin()
+                        String etiqueta = "#" + r.getId() + " · " + r.getCanchaNombre() + " · "
+                                + r.getFecha().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+                                + " " + Vistas.hora(r.getHoraInicio()) + "-" + Vistas.hora(r.getHoraFin())
                                 + (yo.isAdmin() ? " · " + r.getUsuarioNombre() : "")
-                                + " · saldo $" + saldo;
+                                + " · saldo " + Vistas.pesos(saldo);
                         return new OpcionReserva(r.getId(), etiqueta, saldo);
                     })
                     .filter(o -> o.getSaldo().signum() > 0)

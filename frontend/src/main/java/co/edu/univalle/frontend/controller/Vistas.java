@@ -6,6 +6,12 @@ import jakarta.servlet.http.HttpSession;
 import org.springframework.ui.Model;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.math.BigDecimal;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+
 /** Utilidades compartidas por los controladores. */
 final class Vistas {
 
@@ -28,6 +34,22 @@ final class Vistas {
 
     static void exito(RedirectAttributes ra, String mensaje) {
         ra.addFlashAttribute("mensajeExito", mensaje);
+    }
+
+    /** 80000.00 -> "$80.000" (formato colombiano). */
+    static String pesos(BigDecimal valor) {
+        if (valor == null) {
+            return "$0";
+        }
+        DecimalFormatSymbols simbolos = new DecimalFormatSymbols();
+        simbolos.setGroupingSeparator('.');
+        simbolos.setDecimalSeparator(',');
+        return "$" + new DecimalFormat("#,##0", simbolos).format(valor);
+    }
+
+    /** 08:00:00 -> "08:00". */
+    static String hora(LocalTime hora) {
+        return hora == null ? "" : hora.format(DateTimeFormatter.ofPattern("HH:mm"));
     }
 
     static String vacioANull(String texto) {

@@ -14,8 +14,12 @@ El profe pide "capturas del sistema funcionando". Esta lista dice cuáles tenemo
 | 7 | Tablas y llaves foráneas en PostgreSQL | `fase5-base-de-datos.png` | ✅ |
 | 7b | Postman por el gateway contra los contenedores (19/19) | `fase5-gateway-docker-postman.png` | ✅ |
 | 7c | Datos iniciales del init.sql vistos en el navegador | `fase5-datos-iniciales.png` | ✅ |
-| 8 | Frontend: menú de navegación e inicio | `fase6-inicio.png` | ⏳ Fase 6 |
-| 9 | Frontend: listado (canchas / reservas) | `fase6-listado.png` | ⏳ Fase 6 |
-| 10 | Frontend: formulario de registro | `fase6-formulario.png` | ⏳ Fase 6 |
+| 8 | Frontend: menú de navegación e inicio | `fase6-inicio.png` | ✅ |
+| 9 | Frontend: listado (canchas / reservas) | `fase6-listado.png` | ✅ |
+| 10 | Frontend: formulario de registro | `fase6-formulario.png` | ✅ |
 | 11 | Frontend: mensaje de horario ocupado | `fase6-error-horario.png` | ⏳ Fase 6 |
+| 11b | Frontend: pantalla de inicio de sesión | `fase6-login.png` | ✅ |
+| 11c | Frontend: registrar un pago (saldo pendiente) | `fase6-pago.png` | ✅ |
+| 11d | Frontend: la reserva pasa a CONFIRMADA al completar el pago | `fase6-reserva-confirmada.png` | ✅ |
+| 11e | Pruebas del frontend (7/7) y construcción con Docker | `fase6-tests-y-build.png` | ✅ |
 | 12 | Repositorio en GitHub (ramas, commits, pull requests) | `fase7-github.png` | ⏳ Fase 7 |
