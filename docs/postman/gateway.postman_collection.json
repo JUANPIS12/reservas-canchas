@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Reservas Canchas - API Gateway",
-    "description": "Todas las peticiones entran por el API Gateway (puerto 8090) y este las reparte a cada microservicio.",
+    "description": "Todas las peticiones entran por el API Gateway (puerto 8070) y este las reparte a cada microservicio.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "event": [
@@ -19,7 +19,7 @@
   "variable": [
     {
       "key": "gatewayUrl",
-      "value": "http://localhost:8090"
+      "value": "http://localhost:8070"
     },
     {
       "key": "fecha",

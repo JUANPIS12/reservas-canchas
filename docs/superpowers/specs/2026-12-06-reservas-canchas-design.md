@@ -65,7 +65,7 @@ La decisión A se justificará en el documento PDF (sección 5/6) como un trade-
                  └──────────┬───────────┘
                             │ HTTP (RestClient)
                  ┌──────────▼───────────┐
-                 │  api-gateway          │  :8090  (Spring Cloud Gateway)
+                 │  api-gateway          │  :8070  (Spring Cloud Gateway)
                  └───┬────────┬────────┬─┘
         /api/usuarios│ /api/canchas  │/api/reservas, /api/pagos
            ┌─────────▼┐ ┌─────▼─────┐ ┌▼──────────────┐
