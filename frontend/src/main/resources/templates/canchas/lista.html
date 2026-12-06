@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Canchas')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="titulo-pagina h3 mb-0"><i class="bi bi-grid-3x3"></i> Canchas</h1>
+        <a class="btn btn-verde" th:if="${usuarioActual.admin}" th:href="@{/canchas/nueva}"><i class="bi bi-plus-lg"></i> Nueva cancha</a>
+    </div>
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+
+    <div class="card tarjeta p-3">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th>#</th><th>Nombre</th><th>Tipo</th><th>Precio / hora</th><th>Descripción</th><th>Estado</th><th class="text-end">Acciones</th></tr></thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(canchas)}"><td colspan="7" class="text-center text-secondary">No hay canchas registradas.</td></tr>
+                <tr th:each="c : ${canchas}">
+                    <td th:text="${c.id}">1</td>
+                    <td class="fw-semibold" th:text="${c.nombre}">nombre</td>
+                    <td th:switch="${c.tipo}">
+                        <span th:case="'FUTBOL_5'">⚽ Fútbol 5</span>
+                        <span th:case="'MICROFUTBOL'">🥅 Microfútbol</span>
+                        <span th:case="'VOLEIBOL'">🏐 Voleibol</span>
+                    </td>
+                    <td th:text="'$' + ${#numbers.formatDecimal(c.precioHora, 1, 'POINT', 0, 'COMMA')}">$0</td>
+                    <td class="text-secondary" th:text="${c.descripcion}">desc</td>
+                    <td>
+                        <span th:if="${c.activa}" class="badge text-bg-success">Disponible</span>
+                        <span th:unless="${c.activa}" class="badge text-bg-secondary">Inactiva</span>
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-success" th:if="${c.activa}" th:href="@{/reservas/nueva}" title="Reservar"><i class="bi bi-calendar-plus"></i></a>
+                        <th:block th:if="${usuarioActual.admin}">
+                            <a class="btn btn-sm btn-outline-primary" th:href="@{/canchas/{id}/editar(id=${c.id})}" title="Editar"><i class="bi bi-pencil"></i></a>
+                            <form class="d-inline" th:action="@{/canchas/{id}/eliminar(id=${c.id})}" method="post"
+                                  onsubmit="return confirm('¿Eliminar esta cancha?');">
+                                <button class="btn btn-sm btn-outline-danger" type="submit" title="Eliminar"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </th:block>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

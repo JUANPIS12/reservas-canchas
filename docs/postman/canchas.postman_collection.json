@@ -1,0 +1,230 @@
+{
+  "info": {
+    "name": "Reservas Canchas - canchas-service",
+    "description": "Pruebas del microservicio de canchas. Ejecutar en orden (1 a 9).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8082"
+    },
+    {
+      "key": "canchaId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Crear cancha (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('201 Created', () => pm.response.to.have.status(201));",
+              "pm.test('Activa por defecto', () => pm.expect(pm.response.json().activa).to.eql(true));",
+              "pm.collectionVariables.set('canchaId', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/canchas",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Cancha Prueba Postman\",\n  \"tipo\": \"FUTBOL_5\",\n  \"precioHora\": 80000,\n  \"descripcion\": \"Grama sintética con iluminación\"\n}"
+        }
+      }
+    },
+    {
+      "name": "2. Nombre repetido (409)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('409 Conflict', () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/canchas",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"cancha prueba postman\",\n  \"tipo\": \"VOLEIBOL\",\n  \"precioHora\": 40000\n}"
+        }
+      }
+    },
+    {
+      "name": "3. Precio negativo (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('400 Bad Request', () => pm.response.to.have.status(400));",
+              "pm.test('Error en precioHora', () => pm.expect(pm.response.json().errores).to.have.property('precioHora'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/canchas",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Cancha X\",\n  \"tipo\": \"FUTBOL_5\",\n  \"precioHora\": -100\n}"
+        }
+      }
+    },
+    {
+      "name": "4. Tipo inválido (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('400 Bad Request', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/canchas",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Cancha Y\",\n  \"tipo\": \"BALONCESTO\",\n  \"precioHora\": 50000\n}"
+        }
+      }
+    },
+    {
+      "name": "5. Listar canchas (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/canchas"
+      }
+    },
+    {
+      "name": "6. Obtener por id (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/canchas/{{canchaId}}"
+      }
+    },
+    {
+      "name": "7. Desactivar cancha (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Quedó inactiva', () => pm.expect(pm.response.json().activa).to.eql(false));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/canchas/{{canchaId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Cancha Prueba Postman\",\n  \"tipo\": \"FUTBOL_5\",\n  \"precioHora\": 90000,\n  \"descripcion\": \"En mantenimiento\",\n  \"activa\": false\n}"
+        }
+      }
+    },
+    {
+      "name": "8. Listar solo activas (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('No incluye la inactiva', () => pm.expect(pm.response.json().map(c => c.id)).to.not.include(Number(pm.collectionVariables.get('canchaId'))));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/canchas?activa=true"
+      }
+    },
+    {
+      "name": "9. Eliminar (204) y verificar (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('204 No Content', () => pm.response.to.have.status(204));",
+              "pm.sendRequest(pm.collectionVariables.get('baseUrl') + '/canchas/' + pm.collectionVariables.get('canchaId'), (err, res) => {",
+              "  pm.test('Después de borrar da 404', () => pm.expect(res.code).to.eql(404));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/canchas/{{canchaId}}"
+      }
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+# =====================================================================
+#  Reservas de Canchas Deportivas - Orquestación con Docker Compose
+#
+#  Levantar todo:     docker compose up --build
+#  Detener:           docker compose down
+#  Reiniciar la BD:   docker compose down -v   (vuelve a correr init.sql)
+#
+#  Aplicación web:  http://localhost:8080
+#  API (Postman):   http://localhost:8070/api/...
+# =====================================================================
+
+name: reservas-canchas
+
+x-db-env: &db-env
+  DB_URL: jdbc:postgresql://postgres:5432/reservas_canchas
+  DB_USER: postgres
+  DB_PASSWORD: postgres
+  # El esquema lo crea database/init.sql; Hibernate no lo modifica
+  SPRING_JPA_HIBERNATE_DDL_AUTO: none
+  TZ: America/Bogota
+
+services:
+
+  postgres:
+    image: postgres:16
+    container_name: rc-postgres
+    environment:
+      POSTGRES_DB: reservas_canchas
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      TZ: America/Bogota
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d reservas_canchas"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks: [reservas-net]
+
+  usuarios-service:
+    build: ./usuarios-service
+    container_name: rc-usuarios-service
+    environment:
+      <<: *db-env
+    ports:
+      - "8081:8081"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [reservas-net]
+
+  canchas-service:
+    build: ./canchas-service
+    container_name: rc-canchas-service
+    environment:
+      <<: *db-env
+    ports:
+      - "8082:8082"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [reservas-net]
+
+  reservas-service:
+    build: ./reservas-service
+    container_name: rc-reservas-service
+    environment:
+      <<: *db-env
+      # Comunicación entre microservicios por el nombre del contenedor
+      CANCHAS_URL: http://canchas-service:8082
+    ports:
+      - "8083:8083"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      canchas-service:
+        condition: service_started
+    networks: [reservas-net]
+
+  api-gateway:
+    build: ./api-gateway
+    container_name: rc-api-gateway
+    environment:
+      USUARIOS_URL: http://usuarios-service:8081
+      CANCHAS_URL: http://canchas-service:8082
+      RESERVAS_URL: http://reservas-service:8083
+      TZ: America/Bogota
+    ports:
+      - "8070:8070"
+    depends_on:
+      - usuarios-service
+      - canchas-service
+      - reservas-service
+    networks: [reservas-net]
+
+  frontend:
+    build: ./frontend
+    container_name: rc-frontend
+    environment:
+      # El frontend solo habla con el API Gateway
+      GATEWAY_URL: http://api-gateway:8070
+      TZ: America/Bogota
+    ports:
+      - "8080:8080"
+    depends_on:
+      - api-gateway
+    networks: [reservas-net]
+
+networks:
+  reservas-net:
+    driver: bridge
+
+volumes:
+  pgdata:
