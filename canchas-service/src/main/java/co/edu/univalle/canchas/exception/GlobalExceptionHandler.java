@@ -1,5 +1,6 @@
 package co.edu.univalle.canchas.exception;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -24,6 +25,13 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ConflictoException.class)
     public ResponseEntity<ErrorResponse> conflicto(ConflictoException ex) {
         return respuesta(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    /** Ej.: borrar la cancha cuando tiene reservas asociadas (llave foránea en la tabla reservas). */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponse> integridad(DataIntegrityViolationException ex) {
+        return respuesta(HttpStatus.CONFLICT,
+                "No se puede completar la operación: la cancha tiene reservas o pagos asociados");
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
