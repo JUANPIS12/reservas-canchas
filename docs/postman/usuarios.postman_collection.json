@@ -1,0 +1,112 @@
+{
+  "info": {
+    "name": "Reservas Canchas - usuarios-service",
+    "description": "Pruebas del microservicio de usuarios. Ejecutar en orden (1 a 9).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8081" },
+    { "key": "usuarioId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Crear usuario (201)",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('201 Created', () => pm.response.to.have.status(201));",
+        "pm.test('No devuelve password', () => pm.expect(pm.response.json()).to.not.have.property('password'));",
+        "pm.collectionVariables.set('usuarioId', pm.response.json().id);"
+      ]}}],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/usuarios",
+        "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Ana Pérez\",\n  \"email\": \"Ana@Mail.com\",\n  \"telefono\": \"3001234567\",\n  \"password\": \"secreto1\",\n  \"rol\": \"CLIENTE\"\n}" }
+      }
+    },
+    {
+      "name": "2. Crear con email repetido (409)",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('409 Conflict', () => pm.response.to.have.status(409));"
+      ]}}],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/usuarios",
+        "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Otra Ana\",\n  \"email\": \"ana@mail.com\",\n  \"password\": \"secreto1\",\n  \"rol\": \"CLIENTE\"\n}" }
+      }
+    },
+    {
+      "name": "3. Crear con datos inválidos (400)",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('400 Bad Request', () => pm.response.to.have.status(400));"
+      ]}}],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/usuarios",
+        "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"\",\n  \"email\": \"no-es-email\",\n  \"password\": \"123\",\n  \"rol\": \"CLIENTE\"\n}" }
+      }
+    },
+    {
+      "name": "4. Listar usuarios (200)",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('200 OK', () => pm.response.to.have.status(200));"
+      ]}}],
+      "request": { "method": "GET", "url": "{{baseUrl}}/usuarios" }
+    },
+    {
+      "name": "5. Obtener por id (200)",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('200 OK', () => pm.response.to.have.status(200));",
+        "pm.test('Email normalizado', () => pm.expect(pm.response.json().email).to.eql('ana@mail.com'));"
+      ]}}],
+      "request": { "method": "GET", "url": "{{baseUrl}}/usuarios/{{usuarioId}}" }
+    },
+    {
+      "name": "6. Actualizar sin cambiar password (200)",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('200 OK', () => pm.response.to.have.status(200));"
+      ]}}],
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/usuarios/{{usuarioId}}",
+        "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Ana María Pérez\",\n  \"email\": \"ana@mail.com\",\n  \"telefono\": \"3109876543\",\n  \"password\": \"\",\n  \"rol\": \"CLIENTE\"\n}" }
+      }
+    },
+    {
+      "name": "7. Login correcto (200)",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('200 OK', () => pm.response.to.have.status(200));"
+      ]}}],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/usuarios/login",
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"ana@mail.com\",\n  \"password\": \"secreto1\"\n}" }
+      }
+    },
+    {
+      "name": "8. Login incorrecto (401)",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('401 Unauthorized', () => pm.response.to.have.status(401));"
+      ]}}],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/usuarios/login",
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"ana@mail.com\",\n  \"password\": \"equivocada\"\n}" }
+      }
+    },
+    {
+      "name": "9. Eliminar (204) y verificar (404)",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('204 No Content', () => pm.response.to.have.status(204));",
+        "pm.sendRequest(pm.collectionVariables.get('baseUrl') + '/usuarios/' + pm.collectionVariables.get('usuarioId'), (err, res) => {",
+        "  pm.test('Después de borrar da 404', () => pm.expect(res.code).to.eql(404));",
+        "});"
+      ]}}],
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/usuarios/{{usuarioId}}" }
+    }
+  ]
+}
