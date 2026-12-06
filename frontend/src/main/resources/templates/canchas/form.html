@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Cancha')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4" style="max-width: 720px">
+    <h1 class="titulo-pagina h3 mb-3" th:text="${form.id == null} ? 'Nueva cancha' : 'Editar cancha'">Cancha</h1>
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+    <div class="card tarjeta p-4">
+        <form th:action="@{/canchas/guardar}" th:object="${form}" method="post">
+            <input type="hidden" th:field="*{id}">
+            <div class="mb-3">
+                <label class="form-label" for="nombre">Nombre</label>
+                <input class="form-control" id="nombre" th:field="*{nombre}" required maxlength="100">
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label" for="tipo">Tipo</label>
+                    <select class="form-select" id="tipo" th:field="*{tipo}">
+                        <option value="FUTBOL_5">Fútbol 5</option>
+                        <option value="MICROFUTBOL">Microfútbol</option>
+                        <option value="VOLEIBOL">Voleibol</option>
+                    </select>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label" for="precioHora">Precio por hora ($)</label>
+                    <input class="form-control" type="number" min="1" step="1000" id="precioHora" th:field="*{precioHora}" required>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="descripcion">Descripción</label>
+                <textarea class="form-control" id="descripcion" rows="2" th:field="*{descripcion}" maxlength="255"></textarea>
+            </div>
+            <div class="form-check form-switch mb-4">
+                <input class="form-check-input" type="checkbox" id="activa" th:field="*{activa}">
+                <label class="form-check-label" for="activa">Disponible para reservas</label>
+            </div>
+            <button class="btn btn-verde" type="submit"><i class="bi bi-save"></i> Guardar</button>
+            <a class="btn btn-outline-secondary" th:href="@{/canchas}">Cancelar</a>
+        </form>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

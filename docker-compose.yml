@@ -5,7 +5,8 @@
 #  Detener:           docker compose down
 #  Reiniciar la BD:   docker compose down -v   (vuelve a correr init.sql)
 #
-#  Entrada para el frontend / Postman:  http://localhost:8070/api/...
+#  Aplicación web:  http://localhost:8080
+#  API (Postman):   http://localhost:8070/api/...
 # =====================================================================
 
 name: reservas-canchas
@@ -92,6 +93,19 @@ services:
       - usuarios-service
       - canchas-service
       - reservas-service
+    networks: [reservas-net]
+
+  frontend:
+    build: ./frontend
+    container_name: rc-frontend
+    environment:
+      # El frontend solo habla con el API Gateway
+      GATEWAY_URL: http://api-gateway:8070
+      TZ: America/Bogota
+    ports:
+      - "8080:8080"
+    depends_on:
+      - api-gateway
     networks: [reservas-net]
 
 networks:

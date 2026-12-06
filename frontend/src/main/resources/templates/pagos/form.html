@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Registrar pago')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4" style="max-width: 720px">
+    <h1 class="titulo-pagina h3 mb-3"><i class="bi bi-credit-card"></i> Registrar pago</h1>
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+    <div class="card tarjeta p-4">
+        <p class="text-secondary" th:if="${#lists.isEmpty(reservas)}">
+            No hay reservas pendientes de pago. <a th:href="@{/reservas/nueva}">Crear una reserva</a>
+        </p>
+        <form th:unless="${#lists.isEmpty(reservas)}" th:action="@{/pagos/guardar}" th:object="${form}" method="post">
+            <div class="mb-3">
+                <label class="form-label" for="reservaId">Reserva</label>
+                <select class="form-select" id="reservaId" th:field="*{reservaId}" required>
+                    <option value="">-- Selecciona la reserva --</option>
+                    <option th:each="o : ${reservas}" th:value="${o.id}" th:text="${o.etiqueta}">reserva</option>
+                </select>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label" for="valor">Valor ($)</label>
+                    <input class="form-control" type="number" min="1" step="1" id="valor" th:field="*{valor}" required>
+                    <div class="form-text">Si completa el saldo, la reserva queda CONFIRMADA.</div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label" for="metodo">Método de pago</label>
+                    <select class="form-select" id="metodo" th:field="*{metodo}">
+                        <option value="NEQUI">Nequi</option>
+                        <option value="EFECTIVO">Efectivo</option>
+                        <option value="TARJETA">Tarjeta</option>
+                    </select>
+                </div>
+            </div>
+            <button class="btn btn-verde" type="submit"><i class="bi bi-check2-circle"></i> Registrar pago</button>
+            <a class="btn btn-outline-secondary" th:href="@{/pagos}">Volver</a>
+        </form>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

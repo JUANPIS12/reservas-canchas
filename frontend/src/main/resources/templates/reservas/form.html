@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reserva')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4" style="max-width: 760px">
+    <h1 class="titulo-pagina h3 mb-3" th:text="${form.id == null} ? 'Nueva reserva' : 'Editar reserva #' + ${form.id}">Reserva</h1>
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+    <div class="card tarjeta p-4">
+        <form th:action="@{/reservas/guardar}" th:object="${form}" method="post">
+            <input type="hidden" th:field="*{id}">
+
+            <div class="mb-3" th:if="${usuarioActual.admin}">
+                <label class="form-label" for="usuarioId">Cliente</label>
+                <select class="form-select" id="usuarioId" th:field="*{usuarioId}" required>
+                    <option th:each="u : ${usuarios}" th:value="${u.id}" th:text="${u.nombre} + ' (' + ${u.email} + ')'">usuario</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="canchaId">Cancha</label>
+                <select class="form-select" id="canchaId" th:field="*{canchaId}" required>
+                    <option value="">-- Selecciona una cancha --</option>
+                    <option th:each="c : ${canchas}" th:value="${c.id}"
+                            th:text="${c.nombre} + ' · $' + ${#numbers.formatDecimal(c.precioHora, 1, 'POINT', 0, 'COMMA')} + ' / hora'">cancha</option>
+                </select>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label" for="fecha">Fecha</label>
+                    <input class="form-control" type="date" id="fecha" th:field="*{fecha}" required>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label" for="horaInicio">Hora de inicio</label>
+                    <select class="form-select" id="horaInicio" th:field="*{horaInicio}" required>
+                        <option value="">--</option>
+                        <option th:each="h : ${horasInicio}" th:value="${h}" th:text="${h}">08:00</option>
+                    </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label" for="horaFin">Hora de fin</label>
+                    <select class="form-select" id="horaFin" th:field="*{horaFin}" required>
+                        <option value="">--</option>
+                        <option th:each="h : ${horasFin}" th:value="${h}" th:text="${h}">09:00</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="mb-3" th:if="${usuarioActual.admin and form.id != null}">
+                <label class="form-label" for="estado">Estado</label>
+                <select class="form-select" id="estado" th:field="*{estado}">
+                    <option value="PENDIENTE">PENDIENTE</option>
+                    <option value="CONFIRMADA">CONFIRMADA</option>
+                    <option value="CANCELADA">CANCELADA</option>
+                </select>
+            </div>
+
+            <div class="alert alert-light border small">
+                <i class="bi bi-info-circle"></i> Horario de atención: 06:00 a 23:00, por horas completas.
+                El valor se calcula automáticamente con el precio por hora de la cancha.
+            </div>
+
+            <button class="btn btn-verde" type="submit"><i class="bi bi-calendar-check"></i> Guardar reserva</button>
+            <a class="btn btn-outline-secondary" th:href="@{/reservas}">Volver</a>
+        </form>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>
