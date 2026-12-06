@@ -17,7 +17,7 @@ El profe pide "capturas del sistema funcionando". Esta lista dice cuáles tenemo
 | 8 | Frontend: menú de navegación e inicio | `fase6-inicio.png` | ✅ |
 | 9 | Frontend: listado (canchas / reservas) | `fase6-listado.png` | ✅ |
 | 10 | Frontend: formulario de registro | `fase6-formulario.png` | ✅ |
-| 11 | Frontend: mensaje de horario ocupado | `fase6-error-horario.png` | ⏳ Fase 6 |
+| 11 | Frontend: mensaje de horario ocupado | `fase6-error-horario.png` | ✅ |
 | 11b | Frontend: pantalla de inicio de sesión | `fase6-login.png` | ✅ |
 | 11c | Frontend: registrar un pago (saldo pendiente) | `fase6-pago.png` | ✅ |
 | 11d | Frontend: la reserva pasa a CONFIRMADA al completar el pago | `fase6-reserva-confirmada.png` | ✅ |
