@@ -1,0 +1,544 @@
+{
+  "info": {
+    "name": "Reservas Canchas - reservas-service",
+    "description": "Pruebas de reservas y pagos. Requiere los 3 servicios corriendo (8081, 8082, 8083). Ejecutar en orden.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "exec": [
+          "// Fecha de mañana en formato AAAA-MM-DD para no reservar en el pasado",
+          "const d = new Date(); d.setDate(d.getDate() + 1);",
+          "const f = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');",
+          "pm.collectionVariables.set('fecha', f);"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "usuariosUrl",
+      "value": "http://localhost:8081"
+    },
+    {
+      "key": "canchasUrl",
+      "value": "http://localhost:8082"
+    },
+    {
+      "key": "reservasUrl",
+      "value": "http://localhost:8083"
+    },
+    {
+      "key": "fecha",
+      "value": ""
+    },
+    {
+      "key": "usuarioId",
+      "value": ""
+    },
+    {
+      "key": "canchaId",
+      "value": ""
+    },
+    {
+      "key": "reservaId",
+      "value": ""
+    },
+    {
+      "key": "reserva2Id",
+      "value": ""
+    },
+    {
+      "key": "pagoId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "0a. [usuarios-service] Crear usuario de prueba",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('201 Created', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('usuarioId', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{usuariosUrl}}/usuarios",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Cliente Postman\",\n  \"email\": \"cliente{{$timestamp}}@mail.com\",\n  \"telefono\": \"3001112233\",\n  \"password\": \"secreto1\",\n  \"rol\": \"CLIENTE\"\n}"
+        }
+      }
+    },
+    {
+      "name": "0b. [canchas-service] Crear cancha de prueba ($80.000/h)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('201 Created', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('canchaId', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{canchasUrl}}/canchas",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Cancha Postman {{$timestamp}}\",\n  \"tipo\": \"FUTBOL_5\",\n  \"precioHora\": 80000\n}"
+        }
+      }
+    },
+    {
+      "name": "1. Crear reserva 08:00-10:00 (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('201 Created', () => pm.response.to.have.status(201));",
+              "const r = pm.response.json();",
+              "pm.collectionVariables.set('reservaId', r.id);",
+              "pm.test('Valor = 2h x $80.000 (precio pedido a canchas-service)', () => pm.expect(Number(r.valorTotal)).to.eql(160000));",
+              "pm.test('Estado PENDIENTE', () => pm.expect(r.estado).to.eql('PENDIENTE'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{reservasUrl}}/reservas",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuarioId\": {{usuarioId}},\n  \"canchaId\": {{canchaId}},\n  \"fecha\": \"{{fecha}}\",\n  \"horaInicio\": \"08:00\",\n  \"horaFin\": \"10:00\"\n}"
+        }
+      }
+    },
+    {
+      "name": "2. Horario cruzado 09:00-11:00 (409)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('409 Conflict', () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{reservasUrl}}/reservas",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuarioId\": {{usuarioId}},\n  \"canchaId\": {{canchaId}},\n  \"fecha\": \"{{fecha}}\",\n  \"horaInicio\": \"09:00\",\n  \"horaFin\": \"11:00\"\n}"
+        }
+      }
+    },
+    {
+      "name": "3. Horario pegado 10:00-12:00 (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('201 Created', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('reserva2Id', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{reservasUrl}}/reservas",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuarioId\": {{usuarioId}},\n  \"canchaId\": {{canchaId}},\n  \"fecha\": \"{{fecha}}\",\n  \"horaInicio\": \"10:00\",\n  \"horaFin\": \"12:00\"\n}"
+        }
+      }
+    },
+    {
+      "name": "4. Fin antes de inicio (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('400 Bad Request', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{reservasUrl}}/reservas",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuarioId\": {{usuarioId}},\n  \"canchaId\": {{canchaId}},\n  \"fecha\": \"{{fecha}}\",\n  \"horaInicio\": \"12:00\",\n  \"horaFin\": \"10:00\"\n}"
+        }
+      }
+    },
+    {
+      "name": "5. Fuera del horario de atención (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('400 Bad Request', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{reservasUrl}}/reservas",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuarioId\": {{usuarioId}},\n  \"canchaId\": {{canchaId}},\n  \"fecha\": \"{{fecha}}\",\n  \"horaInicio\": \"05:00\",\n  \"horaFin\": \"07:00\"\n}"
+        }
+      }
+    },
+    {
+      "name": "6. Usuario inexistente (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('404 Not Found', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{reservasUrl}}/reservas",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuarioId\": 999999,\n  \"canchaId\": {{canchaId}},\n  \"fecha\": \"{{fecha}}\",\n  \"horaInicio\": \"14:00\",\n  \"horaFin\": \"15:00\"\n}"
+        }
+      }
+    },
+    {
+      "name": "7. Listar reservas de la cancha en la fecha (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Hay 2 reservas', () => pm.expect(pm.response.json().length).to.eql(2));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{reservasUrl}}/reservas?canchaId={{canchaId}}&fecha={{fecha}}"
+      }
+    },
+    {
+      "name": "8. Pago parcial $100.000 (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('201 Created', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('pagoId', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{reservasUrl}}/pagos",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reservaId\": {{reservaId}},\n  \"usuarioId\": {{usuarioId}},\n  \"valor\": 100000,\n  \"metodo\": \"NEQUI\"\n}"
+        }
+      }
+    },
+    {
+      "name": "9. Pago que excede el saldo (409)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('409 Conflict', () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{reservasUrl}}/pagos",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reservaId\": {{reservaId}},\n  \"usuarioId\": {{usuarioId}},\n  \"valor\": 100000,\n  \"metodo\": \"EFECTIVO\"\n}"
+        }
+      }
+    },
+    {
+      "name": "10. Pago que completa $60.000 → reserva CONFIRMADA (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('201 Created', () => pm.response.to.have.status(201));",
+              "pm.sendRequest(pm.collectionVariables.get('reservasUrl') + '/reservas/' + pm.collectionVariables.get('reservaId'), (err, res) => {",
+              "  pm.test('La reserva quedó CONFIRMADA', () => pm.expect(res.json().estado).to.eql('CONFIRMADA'));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{reservasUrl}}/pagos",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reservaId\": {{reservaId}},\n  \"usuarioId\": {{usuarioId}},\n  \"valor\": 60000,\n  \"metodo\": \"TARJETA\"\n}"
+        }
+      }
+    },
+    {
+      "name": "11. Listar pagos de la reserva (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Hay 2 pagos', () => pm.expect(pm.response.json().length).to.eql(2));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{reservasUrl}}/pagos?reservaId={{reservaId}}"
+      }
+    },
+    {
+      "name": "12. Cancelar la segunda reserva (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Estado CANCELADA', () => pm.expect(pm.response.json().estado).to.eql('CANCELADA'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "url": "{{reservasUrl}}/reservas/{{reserva2Id}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuarioId\": {{usuarioId}},\n  \"canchaId\": {{canchaId}},\n  \"fecha\": \"{{fecha}}\",\n  \"horaInicio\": \"10:00\",\n  \"horaFin\": \"12:00\",\n  \"estado\": \"CANCELADA\"\n}"
+        }
+      }
+    },
+    {
+      "name": "13. Pagar una reserva cancelada (409)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('409 Conflict', () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{reservasUrl}}/pagos",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reservaId\": {{reserva2Id}},\n  \"usuarioId\": {{usuarioId}},\n  \"valor\": 10000,\n  \"metodo\": \"NEQUI\"\n}"
+        }
+      }
+    },
+    {
+      "name": "14. [canchas-service] Borrar cancha con reservas → llave foránea (409)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('409 Conflict', () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "url": "{{canchasUrl}}/canchas/{{canchaId}}"
+      }
+    },
+    {
+      "name": "15. Eliminar reserva con sus pagos (204)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('204 No Content', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "url": "{{reservasUrl}}/reservas/{{reservaId}}"
+      }
+    },
+    {
+      "name": "16. Eliminar segunda reserva (204)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('204 No Content', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "url": "{{reservasUrl}}/reservas/{{reserva2Id}}"
+      }
+    },
+    {
+      "name": "17. Limpieza: borrar cancha (204)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('204 No Content', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "url": "{{canchasUrl}}/canchas/{{canchaId}}"
+      }
+    },
+    {
+      "name": "18. Limpieza: borrar usuario (204)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('204 No Content', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "url": "{{usuariosUrl}}/usuarios/{{usuarioId}}"
+      }
+    }
+  ]
+}

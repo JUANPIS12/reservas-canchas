@@ -1,5 +1,6 @@
 package co.edu.univalle.usuarios.exception;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -29,6 +30,13 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(CredencialesInvalidasException.class)
     public ResponseEntity<ErrorResponse> credenciales(CredencialesInvalidasException ex) {
         return respuesta(HttpStatus.UNAUTHORIZED, ex.getMessage());
+    }
+
+    /** Ej.: borrar el usuario cuando tiene reservas asociadas (llave foránea en la tabla reservas). */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponse> integridad(DataIntegrityViolationException ex) {
+        return respuesta(HttpStatus.CONFLICT,
+                "No se puede completar la operación: el usuario tiene reservas o pagos asociados");
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
