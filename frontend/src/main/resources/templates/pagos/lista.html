@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Pagos')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="titulo-pagina h3 mb-0"><i class="bi bi-cash-coin"></i>
+            <span th:text="${usuarioActual.admin} ? 'Pagos' : 'Mis pagos'">Pagos</span></h1>
+        <a class="btn btn-verde" th:href="@{/pagos/nuevo}"><i class="bi bi-plus-lg"></i> Registrar pago</a>
+    </div>
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+
+    <div class="card tarjeta p-3">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th>#</th><th>Fecha de pago</th><th>Reserva</th><th>Cliente</th><th>Método</th><th class="text-end">Valor</th><th th:if="${usuarioActual.admin}" class="text-end">Acciones</th></tr></thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(pagos)}"><td colspan="7" class="text-center text-secondary">No hay pagos registrados.</td></tr>
+                <tr th:each="p : ${pagos}">
+                    <td th:text="${p.id}">1</td>
+                    <td th:text="${#temporals.format(p.fechaPago, 'dd/MM/yyyy HH:mm')}">fecha</td>
+                    <td th:text="'#' + ${p.reservaId}">#1</td>
+                    <td th:text="${p.usuarioNombre}">cliente</td>
+                    <td th:switch="${p.metodo}">
+                        <span th:case="'EFECTIVO'"><i class="bi bi-cash"></i> Efectivo</span>
+                        <span th:case="'NEQUI'"><i class="bi bi-phone"></i> Nequi</span>
+                        <span th:case="'TARJETA'"><i class="bi bi-credit-card"></i> Tarjeta</span>
+                    </td>
+                    <td class="text-end fw-semibold" th:text="'$' + ${#numbers.formatDecimal(p.valor, 1, 'POINT', 0, 'COMMA')}">$0</td>
+                    <td th:if="${usuarioActual.admin}" class="text-end">
+                        <form class="d-inline" th:action="@{/pagos/{id}/eliminar(id=${p.id})}" method="post"
+                              onsubmit="return confirm('¿Eliminar este pago?');">
+                            <button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+                <tfoot th:unless="${#lists.isEmpty(pagos)}">
+                <tr><th colspan="5" class="text-end">Total</th>
+                    <th class="text-end" th:text="'$' + ${#numbers.formatDecimal(total, 1, 'POINT', 0, 'COMMA')}">$0</th>
+                    <th th:if="${usuarioActual.admin}"></th></tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>
