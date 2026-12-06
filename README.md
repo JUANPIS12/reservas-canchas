@@ -71,6 +71,9 @@ cd usuarios-service && ./mvnw spring-boot:run     # repetir en canchas-service, 
 
 ## Documentación
 
+- **Documento del proyecto (PDF):** [`docs/Proyecto_Final_Reservas_Canchas.pdf`](docs/Proyecto_Final_Reservas_Canchas.pdf)
+- Aplicación web: http://localhost:8080 (después de `docker compose up --build`)
+
 - Colecciones de Postman: [`docs/postman/`](docs/postman/)
 - Capturas: [`docs/capturas/`](docs/capturas/)
 - Diseño: [`docs/superpowers/specs/2026-12-06-reservas-canchas-design.md`](docs/superpowers/specs/2026-12-06-reservas-canchas-design.md)

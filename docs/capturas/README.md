@@ -22,4 +22,4 @@ El profe pide "capturas del sistema funcionando". Esta lista dice cuáles tenemo
 | 11c | Frontend: registrar un pago (saldo pendiente) | `fase6-pago.png` | ✅ |
 | 11d | Frontend: la reserva pasa a CONFIRMADA al completar el pago | `fase6-reserva-confirmada.png` | ✅ |
 | 11e | Pruebas del frontend (7/7) y construcción con Docker | `fase6-tests-y-build.png` | ✅ |
-| 12 | Repositorio en GitHub (ramas, commits, pull requests) | `fase7-github.png` | ⏳ Fase 7 |
+| 12 | Repositorio en GitHub (ramas, commits, pull requests) | `fase7-github.png` | ✅ |
