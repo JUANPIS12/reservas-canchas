@@ -1,0 +1,323 @@
+{
+  "info": {
+    "name": "Reservas Canchas - API Gateway",
+    "description": "Todas las peticiones entran por el API Gateway (puerto 8070) y este las reparte a cada microservicio.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "exec": [
+          "const d = new Date(); d.setDate(d.getDate() + 1);",
+          "const f = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');",
+          "pm.collectionVariables.set('fecha', f);"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "gatewayUrl",
+      "value": "http://localhost:8070"
+    },
+    {
+      "key": "fecha",
+      "value": ""
+    },
+    {
+      "key": "usuarioId",
+      "value": ""
+    },
+    {
+      "key": "canchaId",
+      "value": ""
+    },
+    {
+      "key": "reservaId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. GET /api/usuarios → usuarios-service",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Responde una lista', () => pm.expect(pm.response.json()).to.be.an('array'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{gatewayUrl}}/api/usuarios"
+      }
+    },
+    {
+      "name": "2. GET /api/canchas → canchas-service",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Responde una lista', () => pm.expect(pm.response.json()).to.be.an('array'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{gatewayUrl}}/api/canchas"
+      }
+    },
+    {
+      "name": "3. GET /api/reservas → reservas-service",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Responde una lista', () => pm.expect(pm.response.json()).to.be.an('array'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{gatewayUrl}}/api/reservas"
+      }
+    },
+    {
+      "name": "4. GET /api/pagos → reservas-service",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Responde una lista', () => pm.expect(pm.response.json()).to.be.an('array'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{gatewayUrl}}/api/pagos"
+      }
+    },
+    {
+      "name": "5. POST /api/usuarios (crear por el gateway)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('201 Created', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('usuarioId', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{gatewayUrl}}/api/usuarios",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Cliente Gateway\",\n  \"email\": \"gateway{{$timestamp}}@mail.com\",\n  \"telefono\": \"3002223344\",\n  \"password\": \"secreto1\",\n  \"rol\": \"CLIENTE\"\n}"
+        }
+      }
+    },
+    {
+      "name": "6. POST /api/canchas (crear por el gateway)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('201 Created', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('canchaId', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{gatewayUrl}}/api/canchas",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Cancha Gateway {{$timestamp}}\",\n  \"tipo\": \"MICROFUTBOL\",\n  \"precioHora\": 60000\n}"
+        }
+      }
+    },
+    {
+      "name": "7. POST /api/reservas (crear por el gateway)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('201 Created', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('reservaId', pm.response.json().id);",
+              "pm.test('Valor 2h x $60.000', () => pm.expect(Number(pm.response.json().valorTotal)).to.eql(120000));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{gatewayUrl}}/api/reservas",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuarioId\": {{usuarioId}},\n  \"canchaId\": {{canchaId}},\n  \"fecha\": \"{{fecha}}\",\n  \"horaInicio\": \"18:00\",\n  \"horaFin\": \"20:00\"\n}"
+        }
+      }
+    },
+    {
+      "name": "8. POST /api/pagos (pagar por el gateway)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('201 Created', () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{gatewayUrl}}/api/pagos",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reservaId\": {{reservaId}},\n  \"usuarioId\": {{usuarioId}},\n  \"valor\": 120000,\n  \"metodo\": \"EFECTIVO\"\n}"
+        }
+      }
+    },
+    {
+      "name": "9. Los errores del servicio pasan por el gateway (409)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('409 Conflict', () => pm.response.to.have.status(409));",
+              "pm.test('Trae el mensaje del servicio', () => pm.expect(pm.response.json().mensaje).to.include('ya está reservada'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{gatewayUrl}}/api/reservas",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuarioId\": {{usuarioId}},\n  \"canchaId\": {{canchaId}},\n  \"fecha\": \"{{fecha}}\",\n  \"horaInicio\": \"19:00\",\n  \"horaFin\": \"21:00\"\n}"
+        }
+      }
+    },
+    {
+      "name": "10. Ruta inexistente en el gateway (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('404 Not Found', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{gatewayUrl}}/api/inexistente"
+      }
+    },
+    {
+      "name": "11. Limpieza: borrar reserva",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('204 No Content', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "url": "{{gatewayUrl}}/api/reservas/{{reservaId}}"
+      }
+    },
+    {
+      "name": "12. Limpieza: borrar cancha",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('204 No Content', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "url": "{{gatewayUrl}}/api/canchas/{{canchaId}}"
+      }
+    },
+    {
+      "name": "13. Limpieza: borrar usuario",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('204 No Content', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "url": "{{gatewayUrl}}/api/usuarios/{{usuarioId}}"
+      }
+    }
+  ]
+}

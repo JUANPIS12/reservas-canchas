@@ -16,7 +16,7 @@ Docente: Mg(c). Juan Pablo Pinillos Reina
 | Componente | Puerto | Descripción |
 |---|---|---|
 | `frontend` | 8080 | Interfaz web (Thymeleaf + Bootstrap) |
-| `api-gateway` | 8090 | Spring Cloud Gateway, punto de entrada `/api/**` |
+| `api-gateway` | 8070 | Spring Cloud Gateway, punto de entrada `/api/**` |
 | `usuarios-service` | 8081 | Usuarios y autenticación |
 | `canchas-service` | 8082 | Canchas (dominio principal) |
 | `reservas-service` | 8083 | Reservas y pagos |
